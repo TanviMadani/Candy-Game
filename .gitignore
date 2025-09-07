@@ -1,0 +1,14 @@
+# Build artifacts
+*.exe
+*.obj
+*.o
+*.bak
+*.out
+
+# IDE/editor
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log
