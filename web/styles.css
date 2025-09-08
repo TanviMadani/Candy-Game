@@ -1,0 +1,133 @@
+:root {
+    --bg: #0b0820;
+    --neon: #2cf3ff;
+    --pink: #ff46b6;
+    --purple: #a26bff;
+    --yellow: #ffd84e;
+    --red: #ff4d5a;
+    --green: #7CFF7A;
+    --blue: #5ecbff;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+    margin: 0;
+    background: radial-gradient(1200px 800px at 50% 50%, #121241, var(--bg));
+    color: white;
+    font-family: 'Oxanium', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    display: grid;
+    place-items: center;
+}
+
+.frame {
+    width: min(96vw, 1200px);
+    aspect-ratio: 16/12;
+    padding: 24px;
+    border-radius: 28px;
+    background: radial-gradient(120% 120% at 50% 20%, #1e2b6f 0%, #091431 40%, #020615 100%);
+    box-shadow: 0 0 30px 10px rgba(44,243,255,.15), 0 0 90px 10px rgba(162,107,255,.15) inset;
+}
+
+.bezel {
+    height: 100%;
+    border-radius: 20px;
+    padding: 18px;
+    background: linear-gradient(145deg, rgba(44,243,255,.4), rgba(162,107,255,.25));
+}
+
+.screen-wrap {
+    height: 100%;
+    border-radius: 16px;
+    background: #030616;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 0 6px rgba(0,0,0,.65) inset, 0 0 64px rgba(44,243,255,.25) inset;
+}
+
+canvas#game {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: saturate(1.2) contrast(1.1);
+}
+
+.overlay {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    padding: 18px 22px;
+}
+
+.title {
+    font-family: 'Press Start 2P', monospace;
+    letter-spacing: 2px;
+    font-size: clamp(18px, 2.8vw, 30px);
+    color: #ffd84e;
+    text-shadow: 0 4px 0 #8f6b00, 0 0 14px rgba(255,216,78,.6), 0 0 60px rgba(44,243,255,.35);
+    text-align: center;
+    margin-top: 6px;
+}
+
+.hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: #bde8ff;
+    margin-top: 8px;
+}
+.hud .label { color: var(--blue); }
+.hud-left, .hud-right { display: flex; gap: 18px; align-items: center; }
+.hud-right { gap: 8px; }
+
+.lives { display: flex; gap: 8px; }
+.lives .heart {
+    width: 18px; height: 18px; border-radius: 4px;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, #ff7b88, var(--red));
+    box-shadow: 0 0 12px rgba(255, 77, 90, .8);
+}
+
+.controls {
+    position: absolute;
+    left: 50%; bottom: 28px; transform: translateX(-50%);
+    display: grid; grid-template-columns: auto auto auto auto auto auto; gap: 10px 16px;
+    align-items: center;
+    text-transform: uppercase;
+    font-weight: 700; letter-spacing: .05em;
+    color: #9fe7ff;
+}
+.key {
+    pointer-events: auto;
+    padding: 10px 14px; border-radius: 8px;
+    background: rgba(21,34,68,.7);
+    border: 2px solid rgba(44,243,255,.4);
+    box-shadow: 0 0 18px rgba(44,243,255,.25) inset, 0 10px 24px rgba(0,0,0,.35);
+    color: #d6f7ff;
+}
+.key.danger { border-color: rgba(255,77,90,.55); color: #ffd0d3; }
+.hint { opacity: .85; }
+
+.expected {
+    position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    font-family: 'Press Start 2P', monospace;
+    color: #7CFF7A; text-shadow: 0 0 8px rgba(124,255,122,.6);
+    font-size: clamp(10px, 1.35vw, 14px);
+}
+.expected .boost { color: #ffd84e; }
+
+/* Scanlines + glow vibe */
+.screen-wrap::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay; opacity: .25;
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+    .hud { font-size: 12px; }
+    .key { padding: 8px 10px; }
+}
+
+

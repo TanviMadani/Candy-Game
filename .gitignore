@@ -1,14 +1,16 @@
-# Build artifacts
-*.exe
-*.obj
-*.o
-*.bak
-*.out
 
-# IDE/editor
-.vscode/
+# Build artifacts / binaries
+*.exe
+*.o
+*.obj
+*.bak
+*.BAK
+*.OBJ
+*.O
+# OS / editor files
 .DS_Store
 Thumbs.db
-
-# Misc
 *.log
+# Node/web caches (future-proof)
+node_modules/
+dist/

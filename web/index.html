@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candy Fall Frenzy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Oxanium:wght@300;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="frame">
+        <div class="bezel">
+            <div class="screen-wrap">
+                <canvas id="game" width="960" height="720"></canvas>
+                <div class="overlay">
+                    <div class="title">CANDY FALL FRENZY!</div>
+                    <div class="hud">
+                        <div class="hud-left">
+                            <div><span class="label">LEVEL:</span> <span id="level">1</span>/<span id="levelGoal">20</span>+</div>
+                            <div><span class="label">SCORE:</span> <span id="score">0</span>/<span id="scoreGoal">60</span></div>
+                        </div>
+                        <div class="hud-right">
+                            <div class="label">LIFELINES:</div>
+                            <div id="lives" class="lives"></div>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <div class="key">A</div>
+                        <div class="hint">Move Left</div>
+                        <div class="key">D</div>
+                        <div class="hint">Move Right</div>
+                        <div class="key danger">X</div>
+                        <div class="hint">Exit</div>
+                    </div>
+                    <div class="expected">EXPECTED PLAYTIME: <span class="boost">+15%</span>!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>
+
+
