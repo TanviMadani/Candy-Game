@@ -2,6 +2,28 @@
 (function () {
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
+    
+    // Mobile responsive canvas setup
+    function resizeCanvas() {
+        const container = canvas.parentElement;
+        const containerRect = container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        
+        // Set display size (css pixels)
+        canvas.style.width = containerRect.width + 'px';
+        canvas.style.height = containerRect.height + 'px';
+        
+        // Set actual size in memory (scaled up for high-DPI displays)
+        canvas.width = containerRect.width * dpr;
+        canvas.height = containerRect.height * dpr;
+        
+        // Scale the drawing context so everything draws at the correct size
+        ctx.scale(dpr, dpr);
+        
+        // Update game dimensions
+        game.WIDTH = containerRect.width;
+        game.HEIGHT = containerRect.height;
+    }
 
     const ui = {
         score: document.getElementById('score'),
@@ -11,12 +33,13 @@
         lives: document.getElementById('lives')
     };
 
-    const WIDTH = canvas.width;
-    const HEIGHT = canvas.height;
+    // Dynamic dimensions - will be updated by resizeCanvas
+    let WIDTH = 960;
+    let HEIGHT = 720;
 
     // Grid floor background helpers
     function drawGrid() {
-        const horizon = HEIGHT * 0.62;
+        const horizon = game.HEIGHT * 0.62;
         const spacing = 24;
         ctx.save();
         ctx.strokeStyle = 'rgba(94,203,255,0.45)';
@@ -26,19 +49,19 @@
         for (let i = 0; i < 26; i++) {
             const y = horizon + i * i * 0.9 + spacing * 0.25;
             ctx.beginPath();
-            ctx.moveTo(WIDTH * 0.08, y);
-            ctx.lineTo(WIDTH * 0.92, y);
+            ctx.moveTo(game.WIDTH * 0.08, y);
+            ctx.lineTo(game.WIDTH * 0.92, y);
             ctx.stroke();
         }
 
         // Converging vertical lines
-        const vanishingX = WIDTH / 2;
+        const vanishingX = game.WIDTH / 2;
         const vanishingY = horizon - 120;
         for (let i = 0; i <= 22; i++) {
             const t = i / 22;
-            const x = WIDTH * 0.08 + t * (WIDTH * 0.84);
+            const x = game.WIDTH * 0.08 + t * (game.WIDTH * 0.84);
             ctx.beginPath();
-            ctx.moveTo(x, HEIGHT);
+            ctx.moveTo(x, game.HEIGHT);
             ctx.lineTo(vanishingX + (x - vanishingX) * 0.18, vanishingY);
             ctx.stroke();
         }
@@ -54,6 +77,7 @@
         score: 0,
         lives: 3,
         isRunning: true,
+        isPaused: false,
         bucketX: WIDTH / 2,
         bucketWidth: 120,
         bucketHeight: 26,
@@ -62,7 +86,9 @@
         crashTexts: [],
         spawnIntervalMs: 1200,
         fallSpeed: 160,
-        lastSpawn: 0
+        lastSpawn: 0,
+        WIDTH: WIDTH,
+        HEIGHT: HEIGHT
     };
 
     function updateHUD() {
@@ -146,15 +172,84 @@
     }
 
     const keys = { left: false, right: false };
+    
+    // Keyboard controls
     window.addEventListener('keydown', (e) => {
         if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.left = true;
         if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.right = true;
         if (e.key === 'x' || e.key === 'X') game.isRunning = false;
+        if (e.key === ' ') {
+            e.preventDefault();
+            game.isPaused = !game.isPaused;
+        }
     });
     window.addEventListener('keyup', (e) => {
         if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.left = false;
         if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.right = false;
     });
+    
+    // Mobile touch controls
+    const mobileControls = {
+        moveLeft: document.getElementById('moveLeft'),
+        moveRight: document.getElementById('moveRight'),
+        pauseBtn: document.getElementById('pauseBtn'),
+        restartBtn: document.getElementById('restartBtn')
+    };
+    
+    // Touch events for movement buttons
+    if (mobileControls.moveLeft) {
+        mobileControls.moveLeft.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.left = true;
+        });
+        mobileControls.moveLeft.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.left = false;
+        });
+        mobileControls.moveLeft.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            keys.left = true;
+        });
+        mobileControls.moveLeft.addEventListener('mouseup', (e) => {
+            e.preventDefault();
+            keys.left = false;
+        });
+    }
+    
+    if (mobileControls.moveRight) {
+        mobileControls.moveRight.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.right = true;
+        });
+        mobileControls.moveRight.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.right = false;
+        });
+        mobileControls.moveRight.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            keys.right = true;
+        });
+        mobileControls.moveRight.addEventListener('mouseup', (e) => {
+            e.preventDefault();
+            keys.right = false;
+        });
+    }
+    
+    if (mobileControls.pauseBtn) {
+        mobileControls.pauseBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            game.isPaused = !game.isPaused;
+        });
+    }
+    
+    if (mobileControls.restartBtn) {
+        mobileControls.restartBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (!game.isRunning) {
+                reset();
+            }
+        });
+    }
 
     function reset() {
         game.level = 1;
@@ -163,14 +258,15 @@
         game.candies = [];
         game.popTexts = [];
         game.crashTexts = [];
-        game.bucketX = WIDTH / 2;
+        game.bucketX = game.WIDTH / 2;
         game.isRunning = true;
+        game.isPaused = false;
         calcDifficulty();
         updateHUD();
     }
 
     function update(dt) {
-        if (!game.isRunning) return;
+        if (!game.isRunning || game.isPaused) return;
         // bucket movement
         const speed = 380;
         if (keys.left) game.bucketX -= speed * dt;
