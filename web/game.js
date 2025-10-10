@@ -104,7 +104,7 @@
 
     function calcDifficulty() {
         game.spawnIntervalMs = Math.max(350, 1200 - game.level * 40);
-        game.fallSpeed = 160 + game.level * 22;
+        game.fallSpeed = 120 + game.level * 18; // Reduced base speed and level increment
         game.bucketWidth = Math.max(82, 120 - game.level * 2);
     }
 
@@ -267,10 +267,13 @@
 
     function update(dt) {
         if (!game.isRunning || game.isPaused) return;
-        // bucket movement
-        const speed = 380;
-        if (keys.left) game.bucketX -= speed * dt;
-        if (keys.right) game.bucketX += speed * dt;
+        // bucket movement with improved responsiveness
+        const speed = 320; // Reduced speed for smoother control
+        const acceleration = 2.5; // Added acceleration for smoother movement
+        
+        // Apply movement with acceleration for smoother response
+        if (keys.left) game.bucketX -= (speed * dt) * acceleration;
+        if (keys.right) game.bucketX += (speed * dt) * acceleration;
         game.bucketX = Math.max(80, Math.min(WIDTH - 80, game.bucketX));
 
         // spawn candies
