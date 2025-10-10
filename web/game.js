@@ -73,27 +73,38 @@
     const colors = ['#ff4d5a', '#ff46b6', '#ffd84e', '#5ecbff', '#7cff7a'];
 
     const game = {
-        level: 1,
-        score: 0,
-        lives: 3,
-        isRunning: true,
-        isPaused: false,
-        bucketX: WIDTH / 2,
-        bucketWidth: 120,
-        bucketHeight: 26,
-        candies: [],
-        popTexts: [],
-        crashTexts: [],
-        spawnIntervalMs: 1200,
-        fallSpeed: 160,
-        lastSpawn: 0,
-        WIDTH: WIDTH,
-        HEIGHT: HEIGHT
-    };
+    level: 1,
+    score: 0,
+    lives: 5,
+    isRunning: true,
+    isPaused: false,
+    bucketX: WIDTH / 2,
+    bucketWidth: 120,
+    bucketHeight: 26,
+    candies: [],
+    popTexts: [],
+    crashTexts: [],
+    levelTexts: [], // For level completion messages
+    spawnIntervalMs: 1200,
+    fallSpeed: 160,
+    lastSpawn: 0,
+    candiesPerLevel: 12, // Candies needed to complete a level
+    specialCandyChance: 0.1, // Chance of spawning a special candy (increased)
+    WIDTH: WIDTH,
+    HEIGHT: HEIGHT
+};
 
     function updateHUD() {
         ui.level.textContent = String(game.level);
         ui.score.textContent = String(game.score);
+        
+        // Update remaining candies
+        const remaining = document.getElementById('remaining');
+        if (remaining) {
+            const candiesRemaining = game.candiesPerLevel - (game.score % game.candiesPerLevel);
+            remaining.textContent = String(candiesRemaining === 0 ? game.candiesPerLevel : candiesRemaining);
+        }
+        
         ui.lives.innerHTML = '';
         for (let i = 0; i < game.lives; i++) {
             const heart = document.createElement('div');
@@ -112,47 +123,142 @@
         const radius = rand(18, 28);
         const x = rand(radius + 20, WIDTH - radius - 20);
         const hue = colors[Math.floor(rand(0, colors.length))];
-        game.candies.push({ x, y: -radius, r: radius, color: hue, vy: rand(0.8, 1.2) });
+        
+        // Determine if this is a special candy (gives extra life)
+        const isSpecial = Math.random() < game.specialCandyChance;
+        
+        // Special candies fall faster
+        const speedMultiplier = isSpecial ? 1.5 : 1.0; // 50% faster for special candies
+        
+        game.candies.push({ 
+            x, 
+            y: -radius, 
+            r: radius, 
+            color: isSpecial ? '#ffffff' : hue, 
+            vy: rand(0.8, 1.2) * speedMultiplier,
+            isSpecial: isSpecial,
+            glow: isSpecial ? 'rgba(255,255,255,0.9)' : undefined
+        });
     }
 
     function drawCandy(c) {
         ctx.save();
-        ctx.shadowColor = c.color;
-        ctx.shadowBlur = 18;
-        const g = ctx.createRadialGradient(c.x - c.r * 0.3, c.y - c.r * 0.3, c.r * 0.1, c.x, c.y, c.r);
-        g.addColorStop(0, 'white');
-        g.addColorStop(0.15, c.color);
-        g.addColorStop(1, '#1a1a3a');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.fill();
+        
+        // Special candy has stronger glow and star shape
+        if (c.isSpecial) {
+            ctx.shadowColor = 'white';
+            ctx.shadowBlur = 30;
+            
+            // Draw star shape for special candy
+            const spikes = 5;
+            const outerRadius = c.r;
+            const innerRadius = c.r * 0.4;
+            
+            ctx.beginPath();
+            ctx.translate(c.x, c.y);
+            
+            for (let i = 0; i < spikes * 2; i++) {
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const angle = (Math.PI * 2) * (i / (spikes * 2));
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.closePath();
+            
+            // Rainbow gradient for special candy
+            const g = ctx.createRadialGradient(0, 0, innerRadius * 0.5, 0, 0, outerRadius);
+            g.addColorStop(0, 'white');
+            g.addColorStop(0.3, '#ffd84e');
+            g.addColorStop(0.6, '#ff46b6');
+            g.addColorStop(1, '#5ecbff');
+            
+            ctx.fillStyle = g;
+            ctx.fill();
+            
+            // Add sparkle effect
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(0, 0, innerRadius * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.translate(-c.x, -c.y);
+        } else {
+            // Regular candy
+            ctx.shadowColor = c.color;
+            ctx.shadowBlur = 18;
+            const g = ctx.createRadialGradient(c.x - c.r * 0.3, c.y - c.r * 0.3, c.r * 0.1, c.x, c.y, c.r);
+            g.addColorStop(0, 'white');
+            g.addColorStop(0.15, c.color);
+            g.addColorStop(1, '#1a1a3a');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
         ctx.restore();
     }
 
     function drawBucket() {
         const y = HEIGHT * 0.76;
+        const w = game.bucketWidth, h = game.bucketHeight * 2; // Make basket taller
+        const x = game.bucketX - w / 2;
+        
         ctx.save();
-        ctx.fillStyle = 'rgba(255,216,78,0.9)';
-        ctx.strokeStyle = 'rgba(255,216,78,0.9)';
-        ctx.lineWidth = 4;
-        ctx.shadowColor = '#ffd84e';
-        ctx.shadowBlur = 22;
-        const w = game.bucketWidth, h = game.bucketHeight;
-        ctx.fillRect(game.bucketX - w / 2, y - h / 2, w, h);
-        ctx.strokeRect(game.bucketX - w / 2, y - h / 2, w, h);
+        
+        // Use the basket.png image instead of drawing a custom basket
+        if (!game.basketImage) {
+            // Load the image if it hasn't been loaded yet
+            game.basketImage = new Image();
+            game.basketImage.src = 'basket.png';
+            
+            // Draw the fallback basket until the image loads
+            // Basket shadow
+            ctx.shadowColor = '#ffd84e';
+            ctx.shadowBlur = 22;
+            
+            // Draw basket body (woven texture)
+            const basketColor = '#e8b44c';
+            ctx.fillStyle = basketColor;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + w, y);
+            ctx.lineTo(x + w * 0.85, y + h * 0.8);
+            ctx.lineTo(x + w * 0.15, y + h * 0.8);
+            ctx.closePath();
+            ctx.fill();
+        } else {
+            // Draw the basket image
+            ctx.drawImage(
+                game.basketImage, 
+                x - 10, // Adjust position to center the image
+                y - h * 0.4,    // Position slightly higher to match collision box
+                w + 20,       // Make slightly wider than the collision box
+                h + 20        // Make slightly taller than the collision box
+            );
+        }
+        
         ctx.restore();
-        return { x: game.bucketX - w / 2, y: y - h / 2, w, h };
+        
+        // Return collision box (slightly smaller than visual basket)
+        return { x: x + w * 0.15, y: y, w: w * 0.7, h: h * 0.4 };
     }
 
-    function addPop(x, y) {
-        game.popTexts.push({ text: 'POP!', x, y, t: 0 });
+    function addPop(x, y, text = 'POP!', color = null) {
+        game.popTexts.push({ text: text, x, y, t: 0, color: color });
     }
     function addCrash(x, y) {
         game.crashTexts.push({ text: 'CRASH!', x, y, t: 0 });
     }
 
-    function drawTextBurst(list, color, life) {
+    function drawTextBurst(list, defaultColor, life) {
         ctx.save();
         ctx.font = 'bold 52px "Oxanium", sans-serif';
         ctx.textAlign = 'center';
@@ -163,9 +269,18 @@
             const a = 1 - b.t / life;
             if (a <= 0) { list.splice(i, 1); continue; }
             ctx.globalAlpha = Math.max(0, a);
+            
+            // Use custom color if provided, otherwise use default
+            const color = b.color || defaultColor;
             ctx.fillStyle = color;
             ctx.shadowColor = color;
             ctx.shadowBlur = 24;
+            
+            // Make special messages larger
+            if (b.text !== 'POP!' && b.text !== 'CRASH!') {
+                ctx.font = 'bold 62px "Oxanium", sans-serif';
+            }
+            
             ctx.fillText(b.text, b.x, b.y - b.t * 1.5);
         }
         ctx.restore();
@@ -254,7 +369,7 @@
     function reset() {
         game.level = 1;
         game.score = 0;
-        game.lives = 3;
+        game.lives = 5; // Increased default lifelines to 5
         game.candies = [];
         game.popTexts = [];
         game.crashTexts = [];
@@ -293,12 +408,30 @@
             const insideX = c.x + c.r > bucket.x && c.x - c.r < bucket.x + bucket.w;
             const insideY = c.y + c.r > bucket.y && c.y - c.r < bucket.y + bucket.h;
             if (insideX && insideY) {
-                addPop(c.x, bucket.y);
+                // Handle special candy (gives extra life)
+                if (c.isSpecial) {
+                    game.lives = Math.min(5, game.lives + 1); // Max 5 lives
+                    addPop(c.x, bucket.y, "EXTRA LIFE!", "#ffffff");
+                } else {
+                    addPop(c.x, bucket.y);
+                }
+                
                 game.candies.splice(i, 1);
                 game.score += 1;
-                if (game.score % 12 === 0) {
+                // Check if level completed
+                if (game.score % game.candiesPerLevel === 0) {
                     game.level += 1;
                     calcDifficulty();
+                    
+                    // Show level completion notification
+                    const levelNotification = document.getElementById('levelNotification');
+                    if (levelNotification) {
+                        levelNotification.textContent = `LEVEL ${game.level-1} COMPLETE!`;
+                        levelNotification.classList.add('show');
+                        setTimeout(() => {
+                            levelNotification.classList.remove('show');
+                        }, 2000);
+                    }
                 }
                 updateHUD();
                 continue;

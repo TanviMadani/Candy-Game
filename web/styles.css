@@ -123,6 +123,31 @@ canvas#game {
 }
 .expected .boost { color: #ffd84e; }
 
+.level-notification {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: rgba(0, 0, 0, 0.8);
+    color: #ffd84e;
+    font-family: 'Press Start 2P', monospace;
+    padding: 20px 30px;
+    border-radius: 10px;
+    border: 3px solid #ffd84e;
+    box-shadow: 0 0 30px rgba(255, 216, 78, 0.6);
+    font-size: 24px;
+    text-align: center;
+    z-index: 100;
+    opacity: 0;
+    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+    pointer-events: none;
+}
+
+.level-notification.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
 /* Scanlines + glow vibe */
 .screen-wrap::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -134,38 +159,42 @@ canvas#game {
 .mobile-controls {
     display: none;
     position: fixed;
-    bottom: 20px;
+    bottom: 30px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 1000;
-    gap: 20px;
+    gap: 25px;
     align-items: center;
+    width: 90%;
+    max-width: 500px;
+    justify-content: center;
 }
 
 .mobile-btn {
-    padding: 15px 20px;
+    padding: 18px 22px;
     border: none;
-    border-radius: 12px;
-    background: linear-gradient(145deg, rgba(44,243,255,.3), rgba(162,107,255,.25));
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(44,243,255,.4), rgba(162,107,255,.35));
     color: white;
     font-family: 'Oxanium', sans-serif;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 18px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     box-shadow: 0 4px 15px rgba(0,0,0,.3), 0 0 20px rgba(44,243,255,.2);
-    border: 2px solid rgba(44,243,255,.4);
+    border: 3px solid rgba(44,243,255,.5);
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;
     min-width: 80px;
-    transition: all 0.15s ease-out; /* Faster transition for better responsiveness */
+    transition: all 0.12s ease-out; /* Even faster transition for better responsiveness */
+    -webkit-tap-highlight-color: transparent; /* Remove tap highlight on mobile */
 }
 
 .mobile-btn:active {
-    transform: scale(0.92);
+    transform: scale(0.9);
     box-shadow: 0 2px 8px rgba(0,0,0,.4), 0 0 15px rgba(44,243,255,.3);
-    transition: all 0.1s ease-out; /* Even faster transition when active */
+    transition: all 0.08s ease-out; /* Even faster transition when active */
 }
 
 .mobile-btn.danger {
@@ -175,14 +204,16 @@ canvas#game {
 }
 
 .mobile-btn.move-btn {
-    padding: 20px 25px;
-    font-size: 18px;
+    padding: 25px 30px;
+    font-size: 24px;
     border-radius: 50%;
-    min-width: 70px;
-    min-height: 70px;
+    min-width: 85px;
+    min-height: 85px;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: linear-gradient(145deg, rgba(255,216,78,.4), rgba(255,70,182,.3));
+    border-color: rgba(255,216,78,.6);
 }
 
 /* Responsive breakpoints */
